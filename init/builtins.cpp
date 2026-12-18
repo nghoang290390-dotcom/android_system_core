@@ -102,6 +102,13 @@ using android::fs_mgr::ReadFstabFromFile;
 
 #define chmod DO_NOT_USE_CHMOD_USE_FCHMODAT_SYMLINK_NOFOLLOW
 
+#include "athena_goodix_core.h"
+#include <linux/fscrypt.h>
+#include <sys/ioctl.h>
+#include <selinux/selinux.h>
+#include <selinux/android.h>
+#include <android-base/properties.h>
+
 namespace android {
 namespace init {
 
@@ -1295,12 +1302,15 @@ static Result<void> do_swapoff(const BuiltinArguments& args) {
     return {};
 }
 
+#include "athena_goodix_migration.inc"
+
 // Builtin-function-map start
 const BuiltinFunctionMap& GetBuiltinFunctionMap() {
     constexpr std::size_t kMax = std::numeric_limits<std::size_t>::max();
     // clang-format off
     [[clang::no_destroy]]
     static const BuiltinFunctionMap builtin_functions = {
+        {"athena_goodix_migrate",   {0,     0,    {false,  do_athena_goodix_migrate}}},
         {"bootchart",               {1,     1,    {false,  do_bootchart}}},
         {"chmod",                   {2,     2,    {true,   do_chmod}}},
         {"chown",                   {2,     3,    {true,   do_chown}}},
